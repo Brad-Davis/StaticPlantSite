@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Preorder · Odorysseus · Megaflora Mythologies</title>
+  <meta name="description" content="Preorder a scan-to-sculpture of Odorysseus, The Huntington’s 29th public Titan arum bloom. Three sizes, with painted, clear, metal, velvet, and concrete finishes.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f6f6f6;
+      --muted: rgba(246, 246, 246, 0.72);
+      --line: rgba(255, 255, 255, 0.14);
+      --card: rgba(255, 255, 255, 0.03);
+      --accent: #88ffe6;
+      --paper: #e7e4de;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: #050607;
+      color: var(--ink);
+    }
+
+    .site-nav {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      width: max-content;
+      max-width: calc(100vw - 2rem);
+      margin: 1.25rem auto 0;
+      gap: 1.4rem;
+      padding: 0.7rem 1.1rem;
+      border-radius: 999px;
+      background: rgba(10, 11, 16, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .site-nav a {
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .site-nav a:hover,
+    .site-nav a[aria-current="page"] {
+      color: var(--accent);
+    }
+
+    main {
+      padding: 2.5rem min(6vw, 4.5rem) 5rem;
+    }
+
+    .hero {
+      max-width: 1180px;
+      margin: 0.4rem auto 3.25rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 420px);
+      gap: clamp(1.5rem, 4vw, 3rem);
+      align-items: center;
+    }
+
+    .hero-copy {
+      container-type: inline-size;
+      max-width: 36rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 11cqi, 4.4rem);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 0.92;
+      text-transform: uppercase;
+    }
+
+    .lede {
+      margin: 1.15rem 0 0;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: rgba(246, 246, 246, 0.86);
+    }
+
+    .hero-photo {
+      margin: 0;
+    }
+
+    .hero-photo img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: center 42%;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+    }
+
+    .hero-photo figcaption {
+      margin-top: 0.55rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .chooser {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .step-label {
+      margin: 0 0 0.85rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .size-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(0.8rem, 2vw, 1.2rem);
+      margin-bottom: 2.75rem;
+    }
+
+    .size-option,
+    .style-option {
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .size-option {
+      padding: 1.15rem 1.2rem 1.05rem;
+    }
+
+    .size-option[aria-pressed="true"],
+    .style-option[aria-pressed="true"] {
+      border-color: var(--accent);
+    }
+
+    .size-option:focus-visible,
+    .style-option:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .size-option .measure {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+      letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+
+    .size-option .name {
+      margin: 0.35rem 0 0;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .size-option .blurb {
+      margin: 0.7rem 0 0;
+      color: rgba(246, 246, 246, 0.82);
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+
+    .size-option .from {
+      margin: 0.9rem 0 0;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .style-layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1fr);
+      gap: clamp(1rem, 3vw, 2rem);
+      align-items: start;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: stretch;
+      gap: 0.35rem;
+      box-sizing: border-box;
+      padding: 0.85rem 1rem 0.75rem 0.45rem;
+      background: #000;
+      aspect-ratio: 1 / 1;
+    }
+
+    .scale-mark {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+      align-self: end;
+      height: calc(var(--scale, 1) * 100%);
+    }
+
+    .scale-mark i {
+      position: relative;
+      flex: 0 0 1px;
+      align-self: stretch;
+      background: #fff;
+    }
+
+    .scale-mark i::before,
+    .scale-mark i::after {
+      content: "";
+      position: absolute;
+      left: -5px;
+      width: 11px;
+      height: 1px;
+      background: #fff;
+    }
+
+    .scale-mark i::before {
+      top: 0;
+    }
+
+    .scale-mark i::after {
+      bottom: 0;
+    }
+
+    .scale-mark span {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .stage-well {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .stage-well img {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      height: calc(var(--scale, 1) * 100%);
+      width: auto;
+      max-width: 100%;
+      transform: translateX(-50%);
+      object-fit: contain;
+      object-position: center bottom;
+      border-radius: 16px;
+    }
+
+    .style-detail {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-top: 0.85rem;
+    }
+
+    .finish-name {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .finish-note {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .price {
+      margin: 0;
+      font-size: 1.7rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .style-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: min(72vh, 680px);
+      overflow: auto;
+      padding-right: 0.2rem;
+    }
+
+    .style-option {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.4rem 0.85rem 0.4rem 0.4rem;
+    }
+
+    .style-option img {
+      width: 52px;
+      height: 66px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--paper);
+    }
+
+    .style-option .option-name {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .style-option .option-group {
+      margin: 0.15rem 0 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .style-option .option-price {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+    }
+
+    .interest {
+      max-width: 760px;
+      margin: 5rem auto 0;
+      padding: clamp(1.3rem, 3vw, 2rem);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .interest h2 {
+      margin: 0 0 0.6rem;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .interest > p {
+      margin: 0 0 1.4rem;
+      color: rgba(246, 246, 246, 0.82);
+      line-height: 1.65;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem 1rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    label.wide {
+      grid-column: 1 / -1;
+    }
+
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: var(--ink);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.75rem 0.8rem;
+      letter-spacing: 0;
+      text-transform: none;
+      font-size: 1rem;
+    }
+
+    textarea {
+      min-height: 7rem;
+      resize: vertical;
+    }
+
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.3rem;
+    }
+
+    .form-actions button {
+      border: 0;
+      background: var(--ink);
+      color: #111;
+      padding: 0.85rem 1.2rem;
+      border-radius: 999px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-actions button:hover {
+      background: var(--accent);
+    }
+
+    .selection {
+      grid-column: 1 / -1;
+      margin: 0 0 0.4rem;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      color: var(--ink);
+    }
+
+    .form-note,
+    .confirm {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .confirm {
+      color: var(--accent);
+    }
+
+    .confirm[hidden] {
+      display: none;
+    }
+
+    .colophon {
+      max-width: 1180px;
+      margin: 2.5rem auto 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .style-layout,
+      .size-row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-photo {
+        max-width: 420px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .site-nav {
+        gap: 0.8rem;
+        max-width: calc(100vw - 1.5rem);
+        overflow-x: auto;
+      }
+
+      form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="./index.html#about">About</a>
+    <a href="./index.html#artists-involved">Artists</a>
+    <a href="./index.html#titan-arum">Titan Arum</a>
+    <a href="./preorder.html" aria-current="page">Preorder</a>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Preorder</p>
+          <h1>Odorysseus</h1>
+          <p class="lede">
+            Printed from the scan of The Huntington’s 29th public Titan arum, while the bloom was still open. Nothing is charged until the edition is confirmed, and a portion of each sale is intended for botanical conservation.
+          </p>
+        </div>
+        <figure class="hero-photo">
+          <img src="./prints/hero.jpg" alt="Silver Odorysseus sculpture on a wooden rail, with greenhouse leaves behind it">
+          <figcaption>Electroplated · The Huntington, 2026</figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <section class="chooser" aria-labelledby="size-title">
+      <p class="step-label" id="size-title">1 · Size</p>
+      <div class="size-row" id="size-row" role="radiogroup" aria-labelledby="size-title"></div>
+
+      <p class="step-label" id="style-title">2 · Style</p>
+      <div class="style-layout">
+        <div>
+          <div class="stage" id="style-stage">
+            <div class="scale-mark" id="scale-mark" aria-hidden="true"><span id="scale-label"></span><i></i></div>
+            <div class="stage-well">
+              <img id="style-photo" alt="">
+            </div>
+          </div>
+          <div class="style-detail">
+            <div>
+              <p class="finish-name" id="style-name"></p>
+              <p class="finish-note" id="style-note"></p>
+            </div>
+            <p class="price" id="style-price"></p>
+          </div>
+        </div>
+        <div class="style-list" id="style-list" role="radiogroup" aria-labelledby="style-title"></div>
+      </div>
+    </section>
+
+    <section class="interest" id="interest" aria-labelledby="interest-title">
+      <h2 id="interest-title">Request a preorder</h2>
+      <p>
+        The request uses the size and style you chose above. This opens an email draft. Nothing is charged until we confirm it with you.
+      </p>
+      <form id="preorder-form">
+        <p class="selection wide" id="selection"></p>
+        <label>
+          Name
+          <input name="name" type="text" autocomplete="name" required>
+        </label>
+        <label>
+          Email
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label class="wide">
+          Note
+          <textarea name="note" placeholder="A metal color, a quantity, or anything we should know."></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit">Send request</button>
+          <p class="confirm" id="confirm" hidden></p>
+        </div>
+      </form>
+    </section>
+
+    <p class="colophon">
+      Painted and clear pieces are solid resin, sanded, then finished glossy or matte. Metal coats are electroplated, and the color can shift slightly from the photograph. Velvet, concrete, and the lamp are made only at ten inches. Prices are preorder estimates and can move with quantity and finish.
+    </p>
+  </main>
+
+  <script>
+    // Address that receives the draft. Change this before publishing.
+    const PREORDER_EMAIL = "braddavis97@gmail.com";
+
+    const editions = [
+      {
+        id: "paperweight",
+        name: "Paperweight",
+        size: "6 inch",
+        blurb: "A decorative paperweight, the smallest sculpture of the bloom.",
+        finishes: [
+          finish("glossy-white", "Glossy white", "Painted resin", 44, "glossy-white.png", "Sanded and painted solid resin."),
+          finish("matte-white", "Matte white", "Painted resin", 44, "matte-white.png", "Sanded and painted solid resin."),
+          finish("glossy-black", "Glossy black", "Painted resin", 44, "glossy-black.png", "Sanded and painted solid resin."),
+          finish("matte-black", "Matte black", "Painted resin", 44, "matte-black.png", "Sanded and painted solid resin."),
+          finish("glossy-clear", "Glossy clear", "Clear resin", 90, "glossy-clear.png", "Clear resin. More tints can be requested."),
+          finish("matte-clear", "Matte clear", "Clear resin", 90, "matte-clear.png", "Clear resin. More tints can be requested."),
+          finish("glossy-smokey", "Glossy smokey", "Clear resin", 90, "glossy-smokey.png", "Clear resin with a smoke tint."),
+          finish("matte-smokey", "Matte smokey", "Clear resin", 90, "matte-smokey.png", "Clear resin with a smoke tint."),
+          finish("chrome", "Chrome", "Electroplated", 64, "chrome.png", "Electroplated resin. The metal color may vary slightly."),
+          finish("silver", "Silver", "Electroplated", 64, "silver.png", "Electroplated resin. The metal color may vary slightly."),
+          finish("nickel", "Nickel", "Electroplated", 64, "nickel.png", "Electroplated resin. The metal color may vary slightly."),
+          finish("gold", "Gold", "Electroplated", 64, "gold.png", "Electroplated resin. Other metal colors can be requested.")
+        ]
+      },
+      {
+        id: "desk",
+        name: "Desk",
+        size: "8 inch",
+        blurb: "A midsize piece for a desk or a narrow shelf.",
+        finishes: [
+          finish("glossy-white", "Glossy white", "Painted resin", 103, "glossy-white.png", "Sanded and painted solid resin."),
+          finish("matte-white", "Matte white", "Painted resin", 103, "matte-white.png", "Sanded and painted solid resin."),
+          finish("glossy-black", "Glossy black", "Painted resin", 103, "glossy-black.png", "Sanded and painted solid resin."),
+          finish("matte-black", "Matte black", "Painted resin", 103, "matte-black.png", "Sanded and painted solid resin."),
+          finish("glossy-clear", "Glossy clear", "Clear resin", 156, "glossy-clear.png", "Clear resin. More tints can be requested."),
+          finish("matte-clear", "Matte clear", "Clear resin", 156, "matte-clear.png", "Clear resin. More tints can be requested."),
+          finish("glossy-smokey", "Glossy smokey", "Clear resin", 156, "glossy-smokey.png", "Clear resin with a smoke tint."),
+          finish("matte-smokey", "Matte smokey", "Clear resin", 156, "matte-smokey.png", "Clear resin with a smoke tint."),
+          finish("chrome", "Chrome", "Electroplated", 148, "chrome.png", "Electroplated resin. The metal color may vary slightly."),
+          finish("silver", "Silver", "Electroplated", 148, "silver.png", "Electroplated resin. The metal color may vary slightly."),
+          finish("nickel", "Nickel", "Electroplated", 148, "nickel.png", "Electroplated resin. The metal color may vary slightly."),
+          finish("gold", "Gold", "Electroplated", 148, "gold.png", "Electroplated resin. Other metal colors can be requested.")
+        ]
+      },
+      {
+        id: "statement",
+        name: "Statement",
+        size: "10 inch",
+        blurb: "A sculpture for a shelf or display. Velvet, concrete, and the lamp are made only at this size.",
+        finishes: [
+          finish("glossy-white", "Glossy white", "Painted resin", 268, "glossy-white.png", "Sanded and painted solid resin."),
+          finish("matte-white", "Matte white", "Painted resin", 268, "matte-white.png", "Sanded and painted solid resin."),
+          finish("glossy-black", "Glossy black", "Painted resin", 268, "glossy-black.png", "Sanded and painted solid resin."),
+          finish("matte-black", "Matte black", "Painted resin", 268, "matte-black.png", "Sanded and painted solid resin."),
+          finish("glossy-clear", "Glossy clear", "Clear resin", 416, "glossy-clear.png", "Clear resin. More tints can be requested."),
+          finish("matte-clear", "Matte clear", "Clear resin", 416, "matte-clear.png", "Clear resin. More tints can be requested."),
+          finish("glossy-smokey", "Glossy smokey", "Clear resin", 416, "glossy-smokey.png", "Clear resin with a smoke tint."),
+          finish("matte-smokey", "Matte smokey", "Clear resin", 416, "matte-smokey.png", "Clear resin with a smoke tint."),
+          finish("chrome", "Chrome", "Electroplated", 259, "chrome.png", "Electroplated resin. The metal color may vary slightly."),
+          finish("silver", "Silver", "Electroplated", 259, "silver.png", "Electroplated resin. The metal color may vary slightly."),
+          finish("nickel", "Nickel", "Electroplated", 259, "nickel.png", "Electroplated resin. The metal color may vary slightly."),
+          finish("gold", "Gold", "Electroplated", 259, "gold.png", "Electroplated resin. Other metal colors can be requested."),
+          finish("velvet", "Velvet", "Flocked", 180, "velvet.png", "Flocked finish. Ten inches only, and made to order."),
+          finish("concrete", "Concrete", "Painted", 180, "concrete.png", "Concrete painted finish. Ten inches only, and made to order."),
+          finish("lamp", "Lamp", "Light", null, "lamp.jpg", "Lit from within. Ten inches only. Price confirmed with the request.")
+        ]
+      }
+    ];
+
+    function finish(id, name, group, price, file, note) {
+      return { id, name, group, price, image: "./prints/" + file, note };
+    }
+
+    const money = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0
+    });
+
+    function priceLabel(value) {
+      return value == null ? "On request" : money.format(value);
+    }
+
+    function lowestPrice(edition) {
+      return edition.finishes.reduce((min, item) => {
+        if (item.price == null) return min;
+        return Math.min(min, item.price);
+      }, Infinity);
+    }
+
+    const sizeRow = document.getElementById("size-row");
+    const styleList = document.getElementById("style-list");
+    const styleStage = document.getElementById("style-stage");
+    const scaleLabel = document.getElementById("scale-label");
+    const stylePhoto = document.getElementById("style-photo");
+    const styleName = document.getElementById("style-name");
+    const styleNote = document.getElementById("style-note");
+    const stylePrice = document.getElementById("style-price");
+    const selection = document.getElementById("selection");
+
+    let sizeId = editions[0].id;
+    let styleId = editions[0].finishes[0].id;
+
+    function currentEdition() {
+      return editions.find((item) => item.id === sizeId);
+    }
+
+    function currentStyle() {
+      const edition = currentEdition();
+      return edition.finishes.find((item) => item.id === styleId) || edition.finishes[0];
+    }
+
+    function chooseSize(id) {
+      sizeId = id;
+      if (!currentEdition().finishes.some((item) => item.id === styleId)) {
+        styleId = currentEdition().finishes[0].id;
+      }
+      render();
+    }
+
+    function render(keepStyleScroll) {
+      const edition = currentEdition();
+      const item = currentStyle();
+      const styleScroll = keepStyleScroll ? styleList.scrollTop : 0;
+
+      sizeRow.replaceChildren();
+      editions.forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "size-option";
+        button.setAttribute("role", "radio");
+        button.setAttribute("aria-checked", option.id === sizeId ? "true" : "false");
+        button.setAttribute("aria-pressed", option.id === sizeId ? "true" : "false");
+        button.innerHTML =
+          "<p class=\"measure\">" + option.size + "</p>" +
+          "<p class=\"name\">" + option.name + "</p>" +
+          "<p class=\"blurb\">" + option.blurb + "</p>" +
+          "<p class=\"from\">From " + money.format(lowestPrice(option)) + "</p>";
+        button.addEventListener("click", () => chooseSize(option.id));
+        sizeRow.appendChild(button);
+      });
+
+      const inches = parseInt(edition.size, 10);
+      styleStage.style.setProperty("--scale", String(inches / 10));
+      scaleLabel.textContent = inches + " in";
+      stylePhoto.src = item.image;
+      stylePhoto.alt = edition.size + " Odorysseus sculpture, " + item.name.toLowerCase() + " style";
+      styleName.textContent = item.name;
+      styleNote.textContent = item.note;
+      stylePrice.textContent = priceLabel(item.price);
+
+      styleList.replaceChildren();
+      edition.finishes.forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "style-option";
+        button.setAttribute("role", "radio");
+        button.setAttribute("aria-checked", option.id === item.id ? "true" : "false");
+        button.setAttribute("aria-pressed", option.id === item.id ? "true" : "false");
+        button.innerHTML =
+          "<img src=\"" + option.image + "\" alt=\"\">" +
+          "<span><p class=\"option-name\">" + option.name + "</p>" +
+          "<p class=\"option-group\">" + option.group + "</p></span>" +
+          "<p class=\"option-price\">" + priceLabel(option.price) + "</p>";
+        button.addEventListener("click", () => {
+          styleId = option.id;
+          render(true);
+        });
+        styleList.appendChild(button);
+      });
+      styleList.scrollTop = styleScroll;
+
+      selection.textContent = edition.size + " " + edition.name + " · " + item.name + " · " + priceLabel(item.price);
+    }
+
+    document.getElementById("preorder-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const edition = currentEdition();
+      const item = currentStyle();
+      const body = [
+        "Odorysseus preorder request",
+        "",
+        "Name: " + data.get("name"),
+        "Email: " + data.get("email"),
+        "Size: " + edition.size + " " + edition.name,
+        "Style: " + item.name,
+        "Price: " + priceLabel(item.price),
+        "",
+        "Note:",
+        data.get("note") || "(none)"
+      ].join("\n");
+      const mailto = "mailto:" + PREORDER_EMAIL +
+        "?subject=" + encodeURIComponent("Odorysseus preorder · " + edition.size + " " + item.name) +
+        "&body=" + encodeURIComponent(body);
+      const confirm = document.getElementById("confirm");
+      confirm.hidden = false;
+      confirm.textContent = "Your email draft is opening with the " + edition.size + " " + item.name.toLowerCase() + " sculpture.";
+      window.location.href = mailto;
+    });
+
+    render();
+  </script>
+</body>
+</html>
