@@ -494,9 +494,16 @@
 
     @media (max-width: 640px) {
       .site-nav {
-        gap: 0.8rem;
-        max-width: calc(100vw - 1.5rem);
-        overflow-x: auto;
+        gap: 0.55rem;
+        width: max-content;
+        max-width: calc(100% - 1.5rem);
+        padding: 0.55rem 0.75rem;
+        overflow: visible;
+      }
+
+      .site-nav a {
+        font-size: 0.72rem;
+        letter-spacing: 0.04em;
       }
 
       form {
