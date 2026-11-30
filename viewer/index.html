@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Viewer · Megaflora Mythologies</title>
+  <meta name="description" content="Turn around the scans of Odorysseus and Odora, The Huntington’s Titan arum blooms.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .site-nav {
+      position: relative;
+      z-index: 30;
+      flex: none;
+      display: flex;
+      width: max-content;
+      max-width: calc(100vw - 1.5rem);
+      margin: 0.65rem auto;
+      gap: 1.4rem;
+      padding: 0.7rem 1.1rem;
+      border-radius: 999px;
+      background: rgba(5, 6, 7, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .site-nav a {
+      color: #f6f6f6;
+      text-decoration: none;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .site-nav a:hover,
+    .site-nav a[aria-current="page"] {
+      color: #88ffe6;
+    }
+
+    #app {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 0;
+    }
+
+    @media (max-width: 640px) {
+      .site-nav {
+        gap: 0.45rem;
+        padding: 0.5rem 0.65rem;
+      }
+
+      .site-nav a {
+        font-size: 0.68rem;
+        letter-spacing: 0.03em;
+      }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#artists-involved">Artists</a>
+    <a href="../index.html#titan-arum">Titan Arum</a>
+    <a href="./" aria-current="page">Viewer</a>
+    <a href="../preorder.html">Preorder</a>
+  </nav>
+  <div id="app"></div>
+  <script type="module">
+    import { CorpseFlowerViewer } from "./viewer.js";
+
+    const params = new URLSearchParams(window.location.search);
+    CorpseFlowerViewer.mount("#app", {
+      model: params.get("model") || "odorysseus",
+      debug: params.get("debug") === "1"
+    });
+  </script>
+</body>
+</html>
