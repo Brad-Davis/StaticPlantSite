@@ -616,6 +616,7 @@
   <script>
     // Inbox that receives each request. The first submission also sends an activation link here.
     const PREORDER_EMAIL = "braddavis97@gmail.com";
+    const PREORDER_CC = "studio@dyanjong.com";
 
     const editions = [
       {
@@ -822,6 +823,7 @@
             name: data.get("name"),
             email: data.get("email"),
             _replyto: data.get("email"),
+            _cc: PREORDER_CC,
             size: edition.size + " " + edition.name,
             style: item.name,
             price: priceLabel(item.price),
