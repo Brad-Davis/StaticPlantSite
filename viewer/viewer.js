@@ -7,14 +7,46 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 const DRACO_DECODER_PATH =
   "https://www.gstatic.com/draco/versioned/decoders/1.5.7/";
 
+const DEFAULT_EXPOSURE = 1.05;
+
 const MODELS = {
   // scale: uniform size (1 = authored). rotationY: degrees around vertical axis.
   odora: {
     id: "odora",
     label: "Odora",
     url: "./models/OdoraProject.glb",
-    scale: 1,
+    scale: 0.65,
     rotationY: 220,
+    exposure: 0.85,
+    tightBounds: true,
+    focus: { x: 0.505, y: 0.5, z: 0.5 },
+    hotspots: {
+      overview: {
+        target: { x: 0.505, y: 0.48, z: 0.5 },
+        offset: { x: 0.85, y: 0.22, z: 1.15 },
+        distance: 1.82,
+      },
+      spathe: {
+        target: { x: 0.525, y: 0.72, z: 0.5 },
+        offset: { x: 0.55, y: 0.14, z: 0.75 },
+        distance: 0.85,
+      },
+      spadix: {
+        target: { x: 0.52, y: 0.87, z: 0.5 },
+        offset: { x: 0.45, y: 0.28, z: 0.65 },
+        distance: 0.65,
+      },
+      base: {
+        target: { x: 0.52, y: 0.47, z: 0.5 },
+        offset: { x: 0.55, y: 0.55, z: 0.95 },
+        distance: 0.72,
+      },
+      interior: {
+        target: { x: 0.52, y: 0.78, z: 0.5 },
+        offset: { x: 0.25, y: 1.35, z: 0.55 },
+        distance: 0.62,
+      },
+    },
   },
   odorysseus: {
     id: "odorysseus",
@@ -235,7 +267,7 @@ export class CorpseFlowerViewer {
     this.renderer.setSize(Math.max(w, 1), Math.max(h, 1));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = DEFAULT_EXPOSURE;
     this.renderer.shadowMap.enabled = !this.isMobile;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.insertBefore(this.renderer.domElement, this.ui.root);
@@ -363,6 +395,21 @@ export class CorpseFlowerViewer {
     if (this.odorysseusTopLight) {
       this.odorysseusTopLight.visible = isOdorysseus;
     }
+    const entry = MODELS[modelKey];
+    if (this.renderer) {
+      this.renderer.toneMappingExposure = entry?.exposure ?? DEFAULT_EXPOSURE;
+    }
+  }
+
+  _getHotspot(id) {
+    const base = HOTSPOTS.find((h) => h.id === id);
+    if (!base) return null;
+    const override = MODELS[this.currentModelKey]?.hotspots?.[id];
+    return override ? { ...base, ...override } : base;
+  }
+
+  _getHotspots() {
+    return HOTSPOTS.map((h) => this._getHotspot(h.id));
   }
 
   _setToggleState(modelKey) {
@@ -434,7 +481,7 @@ export class CorpseFlowerViewer {
 
   _updateCalloutLayout() {
     if (!this.calloutHotspotId || !this.bounds) return;
-    const hotspot = HOTSPOTS.find((h) => h.id === this.calloutHotspotId);
+    const hotspot = this._getHotspot(this.calloutHotspotId);
     if (!hotspot?.info) return;
 
     const anchorFrac = hotspot.pointer ?? hotspot.target;
@@ -571,8 +618,8 @@ export class CorpseFlowerViewer {
 
       this.scene.add(root);
       this.modelRoot = root;
-      this._recenterToFlower(root);
-      this.bounds = this._computeBounds(root);
+      this._recenterToFlower(root, entry);
+      this.bounds = this._computeBounds(root, entry);
       this._updateShadowCamera();
       this._rebuildDebugMarkers();
       this._applyHotspotPose("overview", false);
@@ -588,27 +635,43 @@ export class CorpseFlowerViewer {
     }
   }
 
+  _computeBox(root, tight = false) {
+    if (!tight) return new THREE.Box3().setFromObject(root);
+    const box = new THREE.Box3();
+    const v = new THREE.Vector3();
+    root.traverse((obj) => {
+      if (!obj.isMesh || !obj.geometry?.attributes?.position) return;
+      const pos = obj.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+        box.expandByPoint(v);
+      }
+    });
+    return box.isEmpty() ? new THREE.Box3().setFromObject(root) : box;
+  }
+
   /**
    * Shift the model so MODEL_FOCUS (flower) sits at world origin.
    * Orbit then rotates around the bloom instead of the authored base pivot.
    */
-  _recenterToFlower(root) {
+  _recenterToFlower(root, entry = null) {
     root.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(root);
+    const box = this._computeBox(root, Boolean(entry?.tightBounds));
     const size = box.getSize(new THREE.Vector3());
     if (size.lengthSq() === 0) return;
 
+    const focusFrac = entry?.focus ?? MODEL_FOCUS;
     const focus = new THREE.Vector3(
-      box.min.x + size.x * MODEL_FOCUS.x,
-      box.min.y + size.y * MODEL_FOCUS.y,
-      box.min.z + size.z * MODEL_FOCUS.z
+      box.min.x + size.x * focusFrac.x,
+      box.min.y + size.y * focusFrac.y,
+      box.min.z + size.z * focusFrac.z
     );
     root.position.sub(focus);
     root.updateMatrixWorld(true);
   }
 
-  _computeBounds(root) {
-    const box = new THREE.Box3().setFromObject(root);
+  _computeBounds(root, entry = null) {
+    const box = this._computeBox(root, Boolean(entry?.tightBounds));
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     const sphere = box.getBoundingSphere(new THREE.Sphere());
@@ -645,7 +708,7 @@ export class CorpseFlowerViewer {
     focusMarker.position.set(0, 0, 0);
     group.add(focusMarker);
 
-    for (const hotspot of HOTSPOTS) {
+    for (const hotspot of this._getHotspots()) {
       const color = HOTSPOT_DEBUG_COLORS[hotspot.id] ?? 0xffffff;
       const marker = new THREE.Mesh(
         new THREE.SphereGeometry(this.bounds.radius * 0.02, 12, 12),
@@ -764,7 +827,7 @@ export class CorpseFlowerViewer {
 
   goToHotspot(id) {
     if (!this.bounds) return;
-    const hotspot = HOTSPOTS.find((h) => h.id === id);
+    const hotspot = this._getHotspot(id);
     if (!hotspot) return;
     // Hide previous callout while traveling; show on arrival if this view has copy
     this._hideCallout();
@@ -773,7 +836,7 @@ export class CorpseFlowerViewer {
   }
 
   _applyHotspotPose(id, animate) {
-    const hotspot = HOTSPOTS.find((h) => h.id === id);
+    const hotspot = this._getHotspot(id);
     if (!hotspot || !this.bounds) return;
 
     const { position, target } = this._hotspotWorldPose(hotspot);
@@ -815,7 +878,7 @@ export class CorpseFlowerViewer {
     if (t >= 1) {
       const arrivedId = this.tween.hotspotId;
       this.tween = null;
-      const hotspot = HOTSPOTS.find((h) => h.id === arrivedId);
+      const hotspot = this._getHotspot(arrivedId);
       if (hotspot?.info) this._showCallout(hotspot);
       else this._hideCallout();
     }
