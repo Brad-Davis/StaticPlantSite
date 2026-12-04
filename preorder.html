@@ -393,6 +393,15 @@
       grid-column: 1 / -1;
     }
 
+    .honey {
+      position: absolute;
+      left: -10000px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     input,
     select,
     textarea {
@@ -445,6 +454,11 @@
       background: var(--accent);
     }
 
+    .form-actions button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
     .selection {
       grid-column: 1 / -1;
       margin: 0 0 0.4rem;
@@ -470,6 +484,10 @@
 
     .confirm[hidden] {
       display: none;
+    }
+
+    .confirm.error {
+      color: #ffb4a8;
     }
 
     .colophon {
@@ -566,7 +584,7 @@
     <section class="interest" id="interest" aria-labelledby="interest-title">
       <h2 id="interest-title">Request a preorder</h2>
       <p>
-        The request uses the size and style you chose above. This opens an email draft. Nothing is charged until we confirm it with you.
+        The request uses the size and style you chose above. Nothing is charged until we confirm it with you.
       </p>
       <form id="preorder-form">
         <p class="selection wide" id="selection"></p>
@@ -584,8 +602,9 @@
         </label>
         <div class="form-actions">
           <button type="submit">Send request</button>
-          <p class="confirm" id="confirm" hidden></p>
+          <p class="confirm" id="confirm" role="status" hidden></p>
         </div>
+        <input class="honey" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       </form>
     </section>
 
@@ -595,7 +614,7 @@
   </main>
 
   <script>
-    // Address that receives the draft. Change this before publishing.
+    // Inbox that receives each request. The first submission also sends an activation link here.
     const PREORDER_EMAIL = "braddavis97@gmail.com";
 
     const editions = [
@@ -770,30 +789,64 @@
       selection.textContent = edition.size + " " + edition.name + " · " + item.name + " · " + priceLabel(item.price);
     }
 
-    document.getElementById("preorder-form").addEventListener("submit", (event) => {
+    document.getElementById("preorder-form").addEventListener("submit", async (event) => {
       event.preventDefault();
-      const data = new FormData(event.currentTarget);
+      const form = event.currentTarget;
+      const data = new FormData(form);
+      const confirm = document.getElementById("confirm");
+      const button = form.querySelector("button[type='submit']");
       const edition = currentEdition();
       const item = currentStyle();
-      const body = [
-        "Odorysseus preorder request",
-        "",
-        "Name: " + data.get("name"),
-        "Email: " + data.get("email"),
-        "Size: " + edition.size + " " + edition.name,
-        "Style: " + item.name,
-        "Price: " + priceLabel(item.price),
-        "",
-        "Note:",
-        data.get("note") || "(none)"
-      ].join("\n");
-      const mailto = "mailto:" + PREORDER_EMAIL +
-        "?subject=" + encodeURIComponent("Odorysseus preorder · " + edition.size + " " + item.name) +
-        "&body=" + encodeURIComponent(body);
-      const confirm = document.getElementById("confirm");
+      const piece = edition.size + " " + item.name.toLowerCase();
+
       confirm.hidden = false;
-      confirm.textContent = "Your email draft is opening with the " + edition.size + " " + item.name.toLowerCase() + " sculpture.";
-      window.location.href = mailto;
+      confirm.classList.remove("error");
+
+      if (String(data.get("_honey") || "").trim()) {
+        confirm.textContent = "Request sent for the " + piece + " sculpture. Nothing is charged until we confirm it with you.";
+        form.reset();
+        return;
+      }
+
+      button.disabled = true;
+      confirm.textContent = "Sending the " + piece + " request…";
+
+      try {
+        const response = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(PREORDER_EMAIL), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({
+            name: data.get("name"),
+            email: data.get("email"),
+            _replyto: data.get("email"),
+            size: edition.size + " " + edition.name,
+            style: item.name,
+            price: priceLabel(item.price),
+            note: data.get("note") || "(none)",
+            _subject: "Odorysseus preorder · " + edition.size + " " + item.name,
+            _template: "table",
+            _captcha: "false"
+          })
+        });
+        const result = await response.json();
+        const message = result.message || "";
+        const waiting = /activation/i.test(message);
+        if (String(result.success) !== "true" && !waiting) {
+          throw new Error(message || "The request could not be sent.");
+        }
+        confirm.textContent = (waiting ? "Request received" : "Request sent") +
+          " for the " + piece + " sculpture. Nothing is charged until we confirm it with you.";
+        form.reset();
+      } catch (error) {
+        confirm.classList.add("error");
+        const detail = error && error.message ? error.message : "The request could not be sent.";
+        confirm.textContent = detail + " You can try again.";
+      } finally {
+        button.disabled = false;
+      }
     });
 
     render();
