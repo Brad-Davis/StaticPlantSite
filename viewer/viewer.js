@@ -18,6 +18,7 @@ const MODELS = {
     scale: 0.65,
     rotationY: 220,
     exposure: 0.85,
+    noShadows: true,
     tightBounds: true,
     focus: { x: 0.505, y: 0.5, z: 0.5 },
     hotspots: {
@@ -152,12 +153,12 @@ function easeInOutCubic(t) {
 }
 
 function resolveModelKey(value) {
-  if (!value) return "odorysseus";
+  if (!value) return "odora";
   const key = String(value).toLowerCase().trim();
   if (key in MODELS) return key;
   if (key === "odora.glb") return "odora";
   if (key === "odorysseus.glb") return "odorysseus";
-  return "odorysseus";
+  return "odora";
 }
 
 function createChrome(container) {
@@ -385,15 +386,32 @@ export class CorpseFlowerViewer {
     this.odorysseusTopLight.position.set(0.2, 10, 1.5);
     this.odorysseusTopLight.visible = false;
     this.scene.add(this.odorysseusTopLight);
+
+    // Odora-only soft fill — lifts deep shadows inside the spathe and around the box
+    this.odoraAmbient = new THREE.AmbientLight(0xf6f8f2, 1.05);
+    this.odoraAmbient.visible = false;
+    this.scene.add(this.odoraAmbient);
+
+    this.odoraFrontLight = new THREE.DirectionalLight(0xfffaf2, 0.65);
+    this.odoraFrontLight.position.set(2.5, 4, 5);
+    this.odoraFrontLight.visible = false;
+    this.scene.add(this.odoraFrontLight);
   }
 
   _syncModelLights(modelKey) {
     const isOdorysseus = modelKey === "odorysseus";
+    const isOdora = modelKey === "odora";
     if (this.odorysseusFrontLight) {
       this.odorysseusFrontLight.visible = isOdorysseus;
     }
     if (this.odorysseusTopLight) {
       this.odorysseusTopLight.visible = isOdorysseus;
+    }
+    if (this.odoraAmbient) {
+      this.odoraAmbient.visible = isOdora;
+    }
+    if (this.odoraFrontLight) {
+      this.odoraFrontLight.visible = isOdora;
     }
     const entry = MODELS[modelKey];
     if (this.renderer) {
@@ -596,10 +614,11 @@ export class CorpseFlowerViewer {
       this.modelScale = scale;
       root.scale.setScalar(scale);
       root.rotation.y = THREE.MathUtils.degToRad(rotationY);
+      const enableShadows = !this.isMobile && !entry.noShadows;
       root.traverse((obj) => {
         if (obj.isMesh) {
-          obj.castShadow = !this.isMobile;
-          obj.receiveShadow = !this.isMobile;
+          obj.castShadow = enableShadows;
+          obj.receiveShadow = enableShadows;
           if (obj.material) {
             const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
             for (const mat of mats) {
