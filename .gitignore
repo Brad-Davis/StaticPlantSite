@@ -1,5 +1,5 @@
 # Binary exports are huge; GitHub blocks files > 100MB.
 *.glb
 !greenboySceneV6.glb
-!viewer/models/OdoraV5.glb
+!viewer/models/OdoraProject.glb
 !viewer/models/OdorysseusV5.glb

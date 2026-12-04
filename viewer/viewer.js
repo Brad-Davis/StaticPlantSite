@@ -12,7 +12,7 @@ const MODELS = {
   odora: {
     id: "odora",
     label: "Odora",
-    url: "./models/OdoraV5.glb",
+    url: "./models/OdoraProject.glb",
     scale: 1,
     rotationY: 220,
   },
@@ -133,7 +133,6 @@ function createChrome(container) {
   chrome.className = "cf-chrome";
   chrome.innerHTML = `
     <div class="cf-top">
-      <img class="cf-logo" src="./images/gardenlogo.png" alt="Huntington Library botanical gardens" />
       <div class="cf-toggle" role="group" aria-label="Plant model">
         <button type="button" data-model="odorysseus">Odorysseus</button>
         <button type="button" data-model="odora">Odora</button>

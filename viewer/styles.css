@@ -62,17 +62,6 @@ body {
   padding: var(--cf-ui-pad);
 }
 
-.cf-logo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: clamp(15rem, 36vw, 22rem);
-  height: auto;
-  display: block;
-  pointer-events: none;
-  z-index: 3;
-}
-
 .cf-chrome > * {
   pointer-events: auto;
 }
@@ -279,11 +268,6 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 0.85rem;
-  }
-
-  .cf-logo {
-    position: static;
-    width: min(80vw, 18rem);
   }
 
   .cf-toggle button {
