@@ -56,6 +56,7 @@ const MODELS = {
     scale: 0.65,
     quaternion: [0.608564, 0, -0.055651, 0.791551],
     rotationY: 66,
+    exposure: 0.85,
     tightBounds: true,
     focus: { x: 0.5, y: 0.5, z: 0.5 },
     hotspots: {
@@ -390,14 +391,14 @@ export class CorpseFlowerViewer {
     rim.position.set(0, 3, -6);
     this.scene.add(rim);
 
-    // Odorysseus-only front fill — lifts the face toward the default camera
-    this.odorysseusFrontLight = new THREE.DirectionalLight(0xfff6e8, 0.85);
+    // Odorysseus-only front fill — subtle lift toward the default camera
+    this.odorysseusFrontLight = new THREE.DirectionalLight(0xfff6e8, 0.35);
     this.odorysseusFrontLight.position.set(0.5, 2.5, 7);
     this.odorysseusFrontLight.visible = false;
     this.scene.add(this.odorysseusFrontLight);
 
-    // Odorysseus-only overhead — brightens the spadix / top of the plant
-    this.odorysseusTopLight = new THREE.DirectionalLight(0xfffaf0, 5);
+    // Odorysseus-only overhead — gentle fill for the spadix / top of the plant
+    this.odorysseusTopLight = new THREE.DirectionalLight(0xfffaf0, 0.6);
     this.odorysseusTopLight.position.set(0.2, 10, 1.5);
     this.odorysseusTopLight.visible = false;
     this.scene.add(this.odorysseusTopLight);
