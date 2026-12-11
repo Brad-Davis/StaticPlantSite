@@ -52,9 +52,24 @@ const MODELS = {
   odorysseus: {
     id: "odorysseus",
     label: "Odorysseus",
-    url: "./models/OdorysseusV5.glb",
+    url: "./models/OdorysseusProject.glb",
     scale: 0.65,
-    rotationY: 300,
+    quaternion: [0.608564, 0, -0.055651, 0.791551],
+    rotationY: 66,
+    tightBounds: true,
+    focus: { x: 0.5, y: 0.5, z: 0.5 },
+    hotspots: {
+      overview: {
+        target: { x: 0.5, y: 0.5, z: 0.5 },
+        offset: { x: 0.85, y: 0.25, z: 1.15 },
+        distance: 1.88,
+      },
+      base: {
+        target: { x: 0.5, y: 0.34, z: 0.5 },
+        offset: { x: 0.45, y: 0.48, z: 0.95 },
+        distance: 0.55,
+      },
+    },
   },
 };
 
@@ -608,7 +623,13 @@ export class CorpseFlowerViewer {
         return;
       }
 
-      const root = gltf.scene;
+      let root = gltf.scene;
+      if (entry.quaternion) {
+        const wrapper = new THREE.Group();
+        root.quaternion.set(...entry.quaternion);
+        wrapper.add(root);
+        root = wrapper;
+      }
       const scale = entry.scale ?? 1;
       const rotationY = entry.rotationY ?? 0;
       this.modelScale = scale;
